@@ -1,0 +1,44 @@
+/* Caso de estudio: estilos de lectura larga sobre los tokens del sitio */
+@reference "./global.css";
+
+.case { max-width: 46rem; margin: 0 auto; padding: 0 1.25rem; color: var(--color-text-2); }
+.case .case-kicker { font-family: var(--font-mono); text-transform: uppercase; letter-spacing: .12em; font-size: .75rem; color: var(--color-amber); margin: 3rem 0 .9rem; }
+.case h1 { color: var(--color-text); font-size: clamp(1.9rem, 5vw, 2.75rem); line-height: 1.1; font-weight: 600; letter-spacing: -.02em; margin: 0 0 1rem; }
+.case .case-sub { font-style: italic; margin: 0 0 2rem; color: var(--color-text-3); }
+.case .case-summary { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: .375rem; padding: 1.1rem 1.25rem; color: var(--color-text); margin: 0 0 2rem; }
+.case h2 { color: var(--color-text); font-size: 1.4rem; font-weight: 600; margin: 2.75rem 0 .9rem; letter-spacing: -.01em; }
+.case h3 { color: var(--color-text); font-size: 1.05rem; font-weight: 600; margin: 1.75rem 0 .6rem; }
+.case p, .case li { line-height: 1.7; font-size: 1.02rem; }
+.case p { margin: 0 0 1rem; }
+.case ul, .case ol { margin: 0 0 1rem; padding-left: 1.25rem; }
+.case ul { list-style: disc; }
+.case ol { list-style: decimal; }
+.case li { margin: 0 0 .55rem; padding-left: .25rem; }
+.case li::marker { color: var(--color-accent); }
+.case strong { color: var(--color-text); font-weight: 600; }
+.case-table-wrap { overflow-x: auto; margin: 0 0 1.5rem; }
+.case table { width: 100%; border-collapse: collapse; font-size: 1rem; }
+.case th, .case td { text-align: left; padding: .7rem .9rem; border-bottom: 1px solid var(--color-line); }
+.case thead th { color: var(--color-text); font-weight: 600; }
+.case td.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--color-text); }
+.case pre { margin: 0 0 1rem; padding: .85rem 1rem; background: var(--color-surface); border: 1px solid var(--color-line); border-radius: .375rem; overflow-x: auto; font-family: var(--font-mono); font-size: .75rem; line-height: 1.6; color: var(--color-text); }
+.case :not(pre) > code { font-family: var(--font-mono); font-size: .85em; }
+.case pre .del { color: var(--color-danger); }
+.case pre .add, .case pre .hl { color: var(--color-accent); font-weight: 500; }
+.case pre .cut { color: var(--color-muted); }
+.case-compare { display: grid; gap: 0 1rem; }
+@media (min-width: 720px) { .case-compare { grid-template-columns: 1fr 1fr; } }
+.case figure { margin: 0; min-width: 0; }
+.case figcaption { font-family: var(--font-mono); font-size: .8rem; color: var(--color-text); margin: 0 0 .4rem; }
+.case .case-note { font-size: .9rem; color: var(--color-muted); }
+.case table.case-mutants { font-size: .9rem; }
+@media (max-width: 719px) { .case table.case-mutants th, .case table.case-mutants td { padding: .6rem .45rem; } }
+.case table.case-mutants th[scope="row"] { font-weight: 400; color: var(--color-text-3); }
+.case details { margin: 0 0 1rem; }
+.case summary { cursor: pointer; font-weight: 600; color: var(--color-text); display: flex; align-items: center; gap: .4rem; min-height: 44px; list-style: none; }
+.case summary::-webkit-details-marker { display: none; }
+.case summary::before { content: '+'; color: var(--color-accent); width: 1ch; }
+.case details[open] summary::before { content: '−'; }
+.case .case-link { color: var(--color-accent); font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
+.case-foot { margin: 3.5rem 0 3rem; padding-top: 1.25rem; border-top: 1px solid var(--color-line); font-size: .9rem; }
+.case-foot a { color: var(--color-accent); font-weight: 600; display: inline-block; padding: .8rem .25rem; margin: -.8rem -.25rem; }

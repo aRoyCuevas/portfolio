@@ -1,0 +1,23 @@
+---
+// Visor de capturas en grande: <dialog> nativo; se cierra con Esc, con el botón o tocando afuera
+import Icon from './Icon.astro';
+import { dicts, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const t = dicts[Astro.props.lang];
+---
+<dialog data-lightbox aria-label={t.projects.zoom} class="m-auto max-h-none max-w-none bg-transparent p-0 text-text backdrop:bg-ink/97 open:flex">
+  <div class="flex h-dvh w-dvw flex-col items-center justify-center gap-4 p-4 sm:p-8">
+    <div class="flex min-h-0 w-full flex-1 items-center justify-center">
+      <img data-lightbox-img alt="" class="block max-h-full max-w-full rounded-md border border-line" />
+    </div>
+    <div class="flex items-center gap-3">
+      <button type="button" data-lightbox-prev aria-label={t.projects.prev} class="inline-flex size-11 cursor-pointer items-center justify-center rounded border border-line-strong bg-surface text-text hover:border-accent"><Icon name="chevron-left" /></button>
+      <span data-lightbox-count class="min-w-16 text-center font-mono text-[0.85rem] text-muted"></span>
+      <button type="button" data-lightbox-next aria-label={t.projects.next} class="inline-flex size-11 cursor-pointer items-center justify-center rounded border border-line-strong bg-surface text-text hover:border-accent"><Icon name="chevron-right" /></button>
+      <button type="button" data-lightbox-close class="ml-4 inline-flex min-h-11 cursor-pointer items-center rounded border border-line-strong bg-surface px-4 font-medium text-text hover:border-accent">{t.projects.close}</button>
+    </div>
+  </div>
+</dialog>
+<script>
+  import '../scripts/lightbox';
+</script>

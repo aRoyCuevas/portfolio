@@ -1,0 +1,35 @@
+---
+// Carrusel de capturas: pista con scroll-snap (deslizable en el celular), botones y contador
+import Icon from './Icon.astro';
+import { asset, dicts, type Lang } from '../i18n';
+interface Props { lang: Lang; name: string; dir: string; count: number; width?: number; height?: number }
+// Todas las imágenes de un proyecto tienen el mismo tamaño, así que la pista toma esa proporción
+const { lang, name, dir, count, width = 960, height = 540 } = Astro.props;
+const ratio = width / height > 1.7 ? 'aspect-video' : 'aspect-[16/10]';
+const t = dicts[lang];
+const n = Array.from({ length: count }, (_, i) => i + 1);
+---
+<div data-carousel class="flex min-w-0 flex-col gap-3">
+  <div data-track tabindex="0" aria-label={name} class="flex snap-x snap-mandatory overflow-x-auto rounded-md border border-line bg-surface [scrollbar-width:none] focus-visible:outline-offset-2">
+    {n.map((i) => (
+      <button type="button" data-zoom={asset(`assets/img/${dir}/${i}.webp`)} aria-label={`${t.projects.zoom} · ${name}, ${t.projects.screenshot} ${i} ${t.projects.of} ${count}`} class={`${ratio} w-full flex-none cursor-zoom-in snap-start border-0 bg-transparent p-0`}>
+        <img
+          src={asset(`assets/img/${dir}/${i}-960.webp`)}
+          srcset={`${asset(`assets/img/${dir}/${i}-960.webp`)} 960w, ${asset(`assets/img/${dir}/${i}.webp`)} 1920w`}
+          sizes="(min-width: 1100px) 520px, 100vw"
+          alt={`${name}, ${t.projects.screenshot} ${i} ${t.projects.of} ${count}`}
+          width={width} height={height} loading={i === 1 ? 'eager' : 'lazy'} decoding="async"
+          class="block size-full object-cover"
+        />
+      </button>
+    ))}
+  </div>
+  <div class="flex items-center justify-end gap-3">
+    <span data-counter class="font-mono text-[0.85rem] text-muted">1 / {count}</span>
+    <button type="button" data-prev aria-label={`${t.projects.prev} · ${name}`} class="inline-flex size-11 cursor-pointer items-center justify-center rounded border border-line-strong bg-transparent text-text transition-colors hover:border-accent"><Icon name="chevron-left" /></button>
+    <button type="button" data-next aria-label={`${t.projects.next} · ${name}`} class="inline-flex size-11 cursor-pointer items-center justify-center rounded border border-line-strong bg-transparent text-text transition-colors hover:border-accent"><Icon name="chevron-right" /></button>
+  </div>
+</div>
+<script>
+  import '../scripts/carousel';
+</script>

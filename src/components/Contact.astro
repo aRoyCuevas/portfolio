@@ -1,0 +1,27 @@
+---
+// Contacto final: el botón de mail; tras medio segundo encima sale una línea hacia «Copiar email»
+import Icon from './Icon.astro';
+import { dicts, email, type Lang } from '../i18n';
+interface Props { lang: Lang; text?: string; withTitle?: boolean }
+const { lang, text, withTitle = true } = Astro.props;
+const t = dicts[lang];
+---
+<section id="contact" aria-label={t.contact.title} class="flex flex-col items-center gap-6 border-t border-line pt-16 pb-12 text-center">
+  <div class="flex max-w-[34rem] flex-col items-center gap-3.5">
+    {withTitle && <h2 class="m-0 text-[2.25rem] font-semibold tracking-[-0.015em]">{t.contact.title}</h2>}
+    <p class="m-0 text-[1.1rem] leading-relaxed text-text-2">{text ?? t.contact.text}</p>
+  </div>
+  <div data-copy-email={email} data-copied={t.contact.copied} class="group relative flex flex-col items-center gap-3 sm:pointer-fine:block">
+    <a href={`mailto:${email}`} class="inline-flex min-h-11 items-center gap-2.5 rounded bg-accent px-5 py-3 font-semibold text-accent-ink no-underline transition-colors hover:bg-accent-hover hover:text-accent-ink"><Icon name="mail" />{t.contact.button}</a>
+    <div class="flex items-center max-sm:hidden pointer-coarse:hidden sm:pointer-fine:absolute sm:pointer-fine:top-1/2 sm:pointer-fine:left-full sm:pointer-fine:-translate-y-1/2">
+      <span aria-hidden="true" class="hidden h-px w-0 bg-accent transition-[width] duration-300 ease-out sm:pointer-fine:block motion-reduce:transition-none group-hover:w-8 group-hover:delay-500 group-focus-within:w-8"></span>
+      <button type="button" data-copy class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded border border-line-strong bg-transparent px-4 py-2.5 font-medium whitespace-nowrap text-text transition-[opacity,translate,border-color] duration-200 hover:border-accent sm:pointer-fine:pointer-events-none sm:pointer-fine:-translate-x-2 sm:pointer-fine:opacity-0 motion-reduce:transition-none group-hover:pointer-events-auto group-hover:translate-x-0 group-hover:opacity-100 group-hover:delay-700 group-focus-within:pointer-events-auto group-focus-within:translate-x-0 group-focus-within:opacity-100">
+        <Icon name="copy" size={16} /><span data-copy-label>{t.contact.copy}</span>
+      </button>
+    </div>
+    <span data-copy-status role="status" class="sr-only"></span>
+  </div>
+</section>
+<script>
+  import '../scripts/copy-email';
+</script>

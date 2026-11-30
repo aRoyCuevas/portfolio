@@ -1,0 +1,162 @@
+        <p class="case-kicker">Caso de estudio · Pruebas de seguridad</p>
+        <h1>¿Las pruebas de seguridad se dan cuenta cuando se quita una defensa?</h1>
+        <p class="case-sub">Caso de estudio: un sistema de cuentas corrientes para un comercio minorista.</p>
+
+        <p class="case-summary"><strong>Resumen.</strong> Una prueba de seguridad en verde no demuestra que funcione la defensa que lleva en el nombre. Quitando una defensa por vez, las pruebas de seguridad detectaron 11 de las 25 defensas quitadas y la suite completa, 21 de 25; dos pruebas nuevas lo llevaron a 23/25. Un segundo sistema pasó de 15/28 a 28/28.</p>
+
+        <h2>Quién hizo qué</h2>
+        <ul>
+            <li>La idea surgió de una revisión que encargué; <strong>yo</strong> decidí llevarla a cabo y qué hacer con los resultados.</li>
+            <li><strong>Mi entorno de agentes de IA</strong> hizo la medición: el ejecutor de mutantes, las corridas y las dos pruebas nuevas.</li>
+            <li><strong>Una segunda sesión de IA</strong>, aparte de la primera y encargada por mí, armó la lista inicial de mutantes candidatos a partir del código y después revisó el resultado. Trabajó con el código, el commit y el informe escrito, no con la conversación de la primera sesión.</li>
+        </ul>
+
+        <h2>La pregunta</h2>
+        <p>Un informe interno enumeraba las defensas del sistema, y un conjunto de archivos de prueba las atacaba: <strong>las pruebas de seguridad</strong>. Si se quita una defensa, ¿falla alguna prueba?</p>
+
+        <h2>Método</h2>
+        <p>Sobre una copia descartable con la línea base en verde, se corrió un mutante por vez (un cambio de texto exacto que quita una defensa) contra las pruebas de seguridad y la suite completa. Un mutante de control sobrevivió a todas las corridas. 26 mutantes, uno equivalente: <strong>25 defensas</strong>, de cualquier capa.</p>
+
+        <div class="case-table-wrap">
+            <table>
+                <thead>
+                    <tr><th scope="col"></th><th scope="col">Pruebas de seguridad</th><th scope="col">Suite completa</th></tr>
+                </thead>
+                <tbody>
+                    <tr><th scope="row">Antes</th><td class="num">11/25</td><td class="num">21/25</td></tr>
+                    <tr><th scope="row">Con las dos pruebas nuevas</th><td class="num">13/25</td><td class="num">23/25</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h2>Los dos huecos reales</h2>
+        <ol>
+            <li><strong>Bloqueo de fila al confirmar una venta.</strong> La prueba de concurrencia reutilizaba una misma clave de idempotencia, así que la idempotencia absorbía la segunda solicitud y la prueba nunca llegaba al bloqueo. Prueba nueva: confirmaciones en paralelo con claves distintas, un solo cargo.</li>
+            <li><strong>Control de totales desactualizados.</strong> Ninguna prueba lo cubría, y ningún camino de la API puede dispararlo: protege contra una regresión o una edición directa de la base de datos. La prueba lo simula editando la base de datos directamente; no reproduce el camino de un atacante.</li>
+        </ol>
+        <p>Cada prueba nueva falla con su mutante y pasa sin él. Dos filtros de tenant de segunda capa siguen sobreviviendo, porque la capa externa ya devuelve 404; elegí documentarlos en lugar de probarlos.</p>
+
+        <h2>Evidencia</h2>
+        <p class="case-note">Código real, recortado a las líneas que importan y con cortes de línea para que entre; las líneas omitidas se marcan con <code>// …</code>.</p>
+
+        <h3>El mutante del bloqueo</h3>
+        <p>La consulta de confirmación pierde su bloqueo de fila. No cambia nada más.</p>
+<pre><code>  const sale = await trx
+    .selectFrom('sales')
+<span class="cut">    // …</span>
+    .where('id', '=', id)
+<span class="del">-   .forUpdate()</span>
+    .executeTakeFirst();</code></pre>
+
+        <h3>La prueba de concurrencia, antes y después</h3>
+        <p>Antes, las dos confirmaciones compartían una clave de idempotencia, así que la segunda solicitud la respondía la idempotencia y nunca llegaba al bloqueo. Después, cada solicitud tiene su propia clave, en cinco rondas, y tiene que haber un solo cargo.</p>
+        <div class="case-compare">
+            <figure>
+                <figcaption>Original: una clave compartida</figcaption>
+<pre><code><span class="hl">const k = idem();</span>
+const [r1, r2] = await Promise.all([
+  as('oper_a', 'POST',
+    `/api/v1/sales/${draft}/confirm`,
+    {}, <span class="hl">k</span>),
+  as('oper_a', 'POST',
+    `/api/v1/sales/${draft}/confirm`,
+    {}, <span class="hl">k</span>),
+]);
+<span class="cut">// …</span>
+expect(Number(charges.n)).<span class="hl">toBe(1)</span>;</code></pre>
+            </figure>
+            <figure>
+                <figcaption>Nueva: una clave por solicitud, 5 rondas</figcaption>
+<pre><code><span class="hl">for (let round = 0; round &lt; 5; round++) {</span>
+  const saleId =
+    await draftSale('20000');
+  const [r1, r2] = await Promise.all([
+    call('POST',
+      `/api/v1/sales/${saleId}/confirm`,
+      {}, <span class="hl">idem()</span>),
+    call('POST',
+      `/api/v1/sales/${saleId}/confirm`,
+      {}, <span class="hl">idem()</span>),
+  ]);
+<span class="cut">  // …</span>
+  expect(await chargesFor(saleId))
+    .<span class="hl">toBe(1)</span>;
+}</code></pre>
+            </figure>
+        </div>
+
+        <h3>El mutante de control</h3>
+        <p>Solo cambia el texto de una línea de log, así que ninguna prueba debería notarlo. Sobrevivió a todas las corridas.</p>
+<pre><code>  if (status &gt;= 500)
+    request.log.error(
+      { err: error },
+<span class="del">-     'request failed');</span>
+<span class="add">+     'request failed (control)');</span></code></pre>
+
+        <h3>Los 25 mutantes</h3>
+        <p class="case-note">Detectado: al menos una prueba falló con la defensa quitada. Antes → después de las dos pruebas nuevas. No se cuentan el mutante equivalente ni el de control.</p>
+        <div class="case-table-wrap">
+            <table class="case-mutants">
+                <thead>
+                    <tr><th scope="col">Defensa quitada</th><th scope="col">Pruebas de seguridad</th><th scope="col">Suite completa</th></tr>
+                </thead>
+                <tbody>
+                    <tr><th scope="row">CSRF: control estricto de Sec-Fetch-Site</th><td>detectado</td><td>detectado</td></tr>
+                    <tr><th scope="row">CSRF: el control de Origin rechaza ante la duda (fail-closed)</th><td>detectado</td><td>detectado</td></tr>
+                    <tr><th scope="row">CSRF: hook de mismo origen</th><td>detectado</td><td>detectado</td></tr>
+                    <tr><th scope="row">CSRF: token de sesión</th><td>detectado</td><td>detectado</td></tr>
+                    <tr><th scope="row">Límite de tamaño del cuerpo de la solicitud</th><td>detectado</td><td>detectado</td></tr>
+                    <tr><th scope="row">Sin detalles internos en los errores del servidor</th><td>detectado</td><td>detectado</td></tr>
+                    <tr><th scope="row">No se sirven dotfiles</th><td>no detectado</td><td>detectado</td></tr>
+                    <tr><th scope="row">Valor por defecto de trust proxy en la configuración de producción</th><td>no detectado</td><td>detectado</td></tr>
+                    <tr><th scope="row">Pagos: el monto tiene que ser positivo</th><td>detectado</td><td>detectado</td></tr>
+                    <tr><th scope="row">Pagos: la imputación no puede superar el pago</th><td>detectado</td><td>detectado</td></tr>
+                    <tr><th scope="row">Filtro de tenant al registrar un cargo a un cliente (segunda capa)</th><td>no detectado</td><td>no detectado</td></tr>
+                    <tr><th scope="row">Sin imputaciones entre clientes distintos</th><td>no detectado</td><td>detectado</td></tr>
+                    <tr><th scope="row">Idempotencia: misma clave con datos distintos</th><td>detectado</td><td>detectado</td></tr>
+                    <tr><th scope="row">Bloqueo de fila al confirmar una venta</th><td>no detectado → <strong>detectado</strong></td><td>no detectado → <strong>detectado</strong></td></tr>
+                    <tr><th scope="row">Filtro de tenant: leer un cliente</th><td>detectado</td><td>detectado</td></tr>
+                    <tr><th scope="row">Filtro de tenant: editar un cliente (segunda capa)</th><td>no detectado</td><td>no detectado</td></tr>
+                    <tr><th scope="row">Filtro de tenant: exportar un cliente</th><td>detectado</td><td>detectado</td></tr>
+                    <tr><th scope="row">Control de totales desactualizados al confirmar</th><td>no detectado → <strong>detectado</strong></td><td>no detectado → <strong>detectado</strong></td></tr>
+                    <tr><th scope="row">Inyección de fórmulas en CSV</th><td>no detectado</td><td>detectado</td></tr>
+                    <tr><th scope="row">Límite de intentos de login por cuenta e IP</th><td>no detectado</td><td>detectado</td></tr>
+                    <tr><th scope="row">Límite de intentos de login por cuenta</th><td>no detectado</td><td>detectado</td></tr>
+                    <tr><th scope="row">Precios: se ignora el total que envía el frontend</th><td>no detectado</td><td>detectado</td></tr>
+                    <tr><th scope="row">Precios: esquema estricto del borrador</th><td>no detectado</td><td>detectado</td></tr>
+                    <tr><th scope="row">Precios: el recálculo usa la cantidad</th><td>no detectado</td><td>detectado</td></tr>
+                    <tr><th scope="row">Precios: el recálculo aplica el descuento</th><td>no detectado</td><td>detectado</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h2>La corrección de la segunda sesión</h2>
+        <p>Mi entorno informó primero <strong>19/19</strong>. La revisión encontró una regla de exclusión aplicada de forma despareja y una capa de precios sin mutar. Con una sola regla y cuatro mutantes más: <strong>23/25</strong>, en un commit nuevo.</p>
+
+        <h2>Un segundo sistema</h2>
+        <p>Un segundo sistema, en uso en producción, pasó por la misma medición: la suite completa detectó 15 de 28 defensas quitadas. Apareció el mismo patrón: una prueba negativa pasaba porque la validación de la entrada rechazaba la solicitud antes de que llegara a ejecutarse el control que la prueba lleva en el nombre. No faltaba ninguna defensa; faltaban pruebas. Ya se agregaron, y la suite ahora detecta 28 de 28, y el mutante de control sigue sobreviviendo. También acá el mismo entorno de agentes eligió los mutantes y escribió las pruebas.</p>
+
+        <h2>Límites</h2>
+        <ul>
+            <li>Los mutantes se eligieron leyendo el código. La tasa mide cuántas defensas <strong>conocidas</strong> tienen una prueba, no cuántas vulnerabilidades desconocidas encontrarían las pruebas de seguridad.</li>
+            <li>El código de la aplicación, las pruebas y las corridas de mutantes salen del mismo entorno de agentes. La segunda sesión leyó el código, el commit y el informe; no ejecutó nada.</li>
+            <li>La segunda sesión propuso la lista inicial de mutantes y después revisó el resultado, así que no es independiente de la selección.</li>
+            <li>Las 6 filas de frontend del informe (XSS, CSP, clickjacking) no se midieron.</li>
+        </ul>
+        <details>
+            <summary>Más límites</summary>
+            <ul>
+                <li>La suite completa corrió contra los mutantes solo con la zona horaria en UTC.</li>
+                <li>La prueba de concurrencia depende de que las dos solicitudes se superpongan. No puede dar un falso rojo; sí puede dar un falso verde.</li>
+                <li>Los dos filtros de segunda capa que sobreviven siguen sin una prueba propia: si se quita la capa externa, nada avisa.</li>
+                <li>En una corrida, dos archivos de pruebas de seguridad no cargaron con un mutante. Al repetirla no se reprodujo y no se determinó la causa; el resultado de ese mutante no cambió.</li>
+            </ul>
+        </details>
+
+        <h2>Qué cambia en la práctica</h2>
+        <p>Las revisiones parten de un inventario de todas las defensas, tengan o no una prueba que las cubra, y miden las pruebas inyectando una falla en cada defensa. Una prueba de seguridad en verde cuenta recién cuando se comprobó que falla sin su defensa.</p>
+        <p><a class="case-link" href="https://github.com/alaancuevas/LocalPDF-Hub/tree/main/security">La misma medición en un proyecto de código abierto, reproducible con un solo comando</a>.</p>
+
+        <footer class="case-foot">
+            <p>Alan Roy Cuevas · <a href="/portfolio/es/">Portfolio</a></p>
+        </footer>

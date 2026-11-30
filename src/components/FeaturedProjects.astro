@@ -1,0 +1,50 @@
+---
+// Proyectos del inicio: los tres destacados y un enlace a la página completa
+import Badge from './Badge.astro';
+import Icon from './Icon.astro';
+import { featured, factValue } from '../data/projects';
+import { asset, dicts, url, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = dicts[lang];
+const [lead, ...rest] = featured;
+const img = (dir: string) => asset(`assets/img/${dir}/1-960.webp`);
+---
+<section id="projects" aria-labelledby="t-projects" class="flex flex-col gap-8 border-t border-line py-16">
+  <h2 id="t-projects" class="m-0 text-[2.25rem] font-semibold tracking-[-0.015em]">{t.projects.title}</h2>
+  {lead && (
+    <article class="reveal flex flex-wrap gap-10 rounded-md border border-line bg-surface p-10 max-sm:p-6">
+      <div class="flex min-w-0 flex-[5_1_420px] flex-col gap-4">
+        <h3 class="m-0 text-[1.9rem] font-semibold">{lead.name}</h3>
+        <p class="m-0 text-[1.05rem] leading-[1.65] text-text-2">{lead.summary[lang]}</p>
+        <dl class="m-0 flex flex-wrap gap-8 py-2">
+          {lead.facts.map((f) => (
+            <div class="flex flex-col gap-1"><dt class="text-[0.85rem] text-muted">{f.label[lang]}</dt><dd class="m-0 font-mono text-[1.6rem] text-text">{factValue(f.value, lang)}</dd></div>
+          ))}
+        </dl>
+        <span class="font-mono text-[0.85rem] text-muted">{lead.stack}</span>
+      </div>
+      {lead.cover
+        ? <img src={asset(`assets/img/${lead.images.dir}/${lead.cover}-960.webp`)} srcset={`${asset(`assets/img/${lead.images.dir}/${lead.cover}-960.webp`)} 960w, ${asset(`assets/img/${lead.images.dir}/${lead.cover}.webp`)} 1920w`} sizes="(min-width: 1100px) 480px, 100vw" alt={t.projects.coverAlt} width="960" height="540" loading="lazy" decoding="async" class="h-auto min-w-0 flex-[4_1_360px] self-center" />
+        : <img src={img(lead.images.dir)} alt={`${lead.name}, ${t.projects.screenshot} 1`} width="960" height="540" loading="lazy" decoding="async" class="h-auto min-w-0 flex-[1_1_360px] self-center rounded border border-line" />}
+    </article>
+  )}
+  <div class="flex flex-wrap gap-6">
+    {rest.map((p, i) => (
+      <article class:list={['reveal flex min-w-0 flex-col gap-4 rounded-md border border-line bg-surface p-8 max-sm:p-6', i === 0 ? 'flex-[3_1_420px]' : 'flex-[2_1_320px]']}>
+        <div class="flex flex-wrap items-center gap-3">
+          <h3 class="m-0 text-[1.5rem] font-semibold">{p.name}</h3>
+          {p.openSource && <Badge>{t.projects.openSource}</Badge>}
+        </div>
+        <p class="m-0 leading-[1.65] text-text-2">{p.summary[lang]}</p>
+        <div class="mt-auto flex flex-wrap items-center gap-5 pt-1">
+          {p.links.filter((l) => typeof l.href === 'string' && l.href.includes('github.com') && !l.href.includes('releases')).map((l) => (
+            <a href={l.href as string} class="inline-flex min-h-11 items-center font-semibold">GitHub</a>
+          ))}
+          <span class="font-mono text-[0.85rem] text-muted">{p.stack}</span>
+        </div>
+      </article>
+    ))}
+  </div>
+  <a href={url(lang, 'projects/')} class="inline-flex min-h-11 items-center gap-2.5 self-center rounded border border-line-strong px-5 py-3 font-medium text-text no-underline transition-colors hover:border-accent hover:text-text">{t.projects.more}<Icon name="chevron-right" size={16} /></a>
+</section>

@@ -1,0 +1,162 @@
+        <p class="case-kicker">Case study · Security testing</p>
+        <h1>Do the security tests notice when a defense is removed?</h1>
+        <p class="case-sub">Case study: an accounts-receivable system for a retail store.</p>
+
+        <p class="case-summary"><strong>Summary.</strong> A green security test does not prove the defense it is named after. Removing one defense at a time, the security tests noticed 11 of 25 removals and the full suite 21 of 25; two new tests raised that to 23/25. A second system went from 15/28 to 28/28.</p>
+
+        <h2>Who did what</h2>
+        <ul>
+            <li>The idea came out of a review I commissioned; <strong>I</strong> decided to run it and what to do with the results.</li>
+            <li><strong>My AI agent environment</strong> ran the measurement: the mutation runner, the runs and the two new tests.</li>
+            <li><strong>A second, separate AI session</strong>, which I commissioned, drafted the initial list of candidate mutants from the code and later reviewed the result. It worked from the code, the commit and the written report, not from the first session's conversation.</li>
+        </ul>
+
+        <h2>The question</h2>
+        <p>An internal report listed the system's defenses, and a set of test files attacked them: <strong>the security tests</strong>. If one defense is removed, does any test fail?</p>
+
+        <h2>Method</h2>
+        <p>On a disposable copy with a green baseline, one mutant at a time (an exact text change removing one defense) ran against the security tests and full suite. A control mutant survived every run. 26 mutants, one equivalent: <strong>25 defenses</strong>, any layer.</p>
+
+        <div class="case-table-wrap">
+            <table>
+                <thead>
+                    <tr><th scope="col"></th><th scope="col">Security tests</th><th scope="col">Full suite</th></tr>
+                </thead>
+                <tbody>
+                    <tr><th scope="row">Before</th><td class="num">11/25</td><td class="num">21/25</td></tr>
+                    <tr><th scope="row">After two new tests</th><td class="num">13/25</td><td class="num">23/25</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h2>The two real gaps</h2>
+        <ol>
+            <li><strong>Row lock on sale confirmation.</strong> The concurrency test reused one idempotency key, so idempotency absorbed the second request and the test never exercised the lock. New test: parallel confirmations with different keys, one charge.</li>
+            <li><strong>Stale-totals check.</strong> No test covered it, and no API path can make it fire: it guards against a regression or a direct database edit. The test simulates that by editing the database, not an attacker's path.</li>
+        </ol>
+        <p>Each new test fails with its mutant and passes without it. Two second-layer tenant filters still survive, since the outer layer already returns 404; I chose to document them rather than test them.</p>
+
+        <h2>Evidence</h2>
+        <p class="case-note">Real code, trimmed to the lines that matter and wrapped to fit; omitted lines are marked <code>// …</code>.</p>
+
+        <h3>The lock mutant</h3>
+        <p>The confirmation query loses its row lock. Nothing else changes.</p>
+<pre><code>  const sale = await trx
+    .selectFrom('sales')
+<span class="cut">    // …</span>
+    .where('id', '=', id)
+<span class="del">-   .forUpdate()</span>
+    .executeTakeFirst();</code></pre>
+
+        <h3>The concurrency test, before and after</h3>
+        <p>Before, both confirmations shared one idempotency key, so the second request was answered by idempotency and never reached the lock. After, each request has its own key, over five rounds, and there must be one charge.</p>
+        <div class="case-compare">
+            <figure>
+                <figcaption>Original: one shared key</figcaption>
+<pre><code><span class="hl">const k = idem();</span>
+const [r1, r2] = await Promise.all([
+  as('oper_a', 'POST',
+    `/api/v1/sales/${draft}/confirm`,
+    {}, <span class="hl">k</span>),
+  as('oper_a', 'POST',
+    `/api/v1/sales/${draft}/confirm`,
+    {}, <span class="hl">k</span>),
+]);
+<span class="cut">// …</span>
+expect(Number(charges.n)).<span class="hl">toBe(1)</span>;</code></pre>
+            </figure>
+            <figure>
+                <figcaption>New: one key per request, 5 rounds</figcaption>
+<pre><code><span class="hl">for (let round = 0; round &lt; 5; round++) {</span>
+  const saleId =
+    await draftSale('20000');
+  const [r1, r2] = await Promise.all([
+    call('POST',
+      `/api/v1/sales/${saleId}/confirm`,
+      {}, <span class="hl">idem()</span>),
+    call('POST',
+      `/api/v1/sales/${saleId}/confirm`,
+      {}, <span class="hl">idem()</span>),
+  ]);
+<span class="cut">  // …</span>
+  expect(await chargesFor(saleId))
+    .<span class="hl">toBe(1)</span>;
+}</code></pre>
+            </figure>
+        </div>
+
+        <h3>The control mutant</h3>
+        <p>It changes only the text of a log line, so no test should notice. It survived every run.</p>
+<pre><code>  if (status &gt;= 500)
+    request.log.error(
+      { err: error },
+<span class="del">-     'request failed');</span>
+<span class="add">+     'request failed (control)');</span></code></pre>
+
+        <h3>All 25 mutants</h3>
+        <p class="case-note">Caught: at least one test failed with the defense removed. Before → after the two new tests. The equivalent mutant and the control are not counted.</p>
+        <div class="case-table-wrap">
+            <table class="case-mutants">
+                <thead>
+                    <tr><th scope="col">Defense removed</th><th scope="col">Security tests</th><th scope="col">Full suite</th></tr>
+                </thead>
+                <tbody>
+                    <tr><th scope="row">CSRF: strict Sec-Fetch-Site check</th><td>caught</td><td>caught</td></tr>
+                    <tr><th scope="row">CSRF: Origin check fails closed</th><td>caught</td><td>caught</td></tr>
+                    <tr><th scope="row">CSRF: same-origin hook</th><td>caught</td><td>caught</td></tr>
+                    <tr><th scope="row">CSRF: session token</th><td>caught</td><td>caught</td></tr>
+                    <tr><th scope="row">Request body size limit</th><td>caught</td><td>caught</td></tr>
+                    <tr><th scope="row">No internal details in server errors</th><td>caught</td><td>caught</td></tr>
+                    <tr><th scope="row">Dotfiles not served</th><td>missed</td><td>caught</td></tr>
+                    <tr><th scope="row">Proxy trust default in production config</th><td>missed</td><td>caught</td></tr>
+                    <tr><th scope="row">Payments: amount must be positive</th><td>caught</td><td>caught</td></tr>
+                    <tr><th scope="row">Payments: allocation cannot exceed the payment</th><td>caught</td><td>caught</td></tr>
+                    <tr><th scope="row">Tenant filter when charging a customer (second layer)</th><td>missed</td><td>missed</td></tr>
+                    <tr><th scope="row">No allocation across customers</th><td>missed</td><td>caught</td></tr>
+                    <tr><th scope="row">Idempotency: same key with different data</th><td>caught</td><td>caught</td></tr>
+                    <tr><th scope="row">Row lock on sale confirmation</th><td>missed → <strong>caught</strong></td><td>missed → <strong>caught</strong></td></tr>
+                    <tr><th scope="row">Tenant filter: read a customer</th><td>caught</td><td>caught</td></tr>
+                    <tr><th scope="row">Tenant filter: edit a customer (second layer)</th><td>missed</td><td>missed</td></tr>
+                    <tr><th scope="row">Tenant filter: export a customer</th><td>caught</td><td>caught</td></tr>
+                    <tr><th scope="row">Stale-totals check on confirmation</th><td>missed → <strong>caught</strong></td><td>missed → <strong>caught</strong></td></tr>
+                    <tr><th scope="row">CSV formula injection</th><td>missed</td><td>caught</td></tr>
+                    <tr><th scope="row">Login throttle per account and IP</th><td>missed</td><td>caught</td></tr>
+                    <tr><th scope="row">Login throttle per account</th><td>missed</td><td>caught</td></tr>
+                    <tr><th scope="row">Prices: total sent by the client ignored</th><td>missed</td><td>caught</td></tr>
+                    <tr><th scope="row">Prices: strict draft schema</th><td>missed</td><td>caught</td></tr>
+                    <tr><th scope="row">Prices: recompute uses the quantity</th><td>missed</td><td>caught</td></tr>
+                    <tr><th scope="row">Prices: recompute applies the discount</th><td>missed</td><td>caught</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h2>The correction from the second session</h2>
+        <p>My environment first reported <strong>19/19</strong>. The review found an uneven exclusion rule and an unmutated price layer. With one rule and four more mutants: <strong>23/25</strong>, in a new commit.</p>
+
+        <h2>A second system</h2>
+        <p>A second system, in production use, went through the same measurement: the full suite noticed 15 of 28 removed defenses. The same pattern appeared: a negative test passed because input validation rejected the request before the check it was named after ever ran. No defense was missing; tests were. They have been added, and the suite now notices 28 of 28, with the control mutant still surviving. Here too, the same agent environment chose the mutants and wrote the tests.</p>
+
+        <h2>Limits</h2>
+        <ul>
+            <li>The mutants were chosen by reading the code. The rate measures how many <strong>known</strong> defenses have a test, not how many unknown vulnerabilities the security tests would find.</li>
+            <li>The application code, the tests and the mutation runs come from the same agent environment. The second session read the code, the commit and the report; it did not run anything.</li>
+            <li>The second session proposed the initial list of mutants and later reviewed the result, so it is not independent of the selection.</li>
+            <li>The 6 frontend rows of the report (XSS, CSP, clickjacking) were not measured.</li>
+        </ul>
+        <details>
+            <summary>More limits</summary>
+            <ul>
+                <li>The full suite ran against mutants only in UTC.</li>
+                <li>The concurrency test depends on the two requests overlapping. It cannot give a false red; it can give a false green.</li>
+                <li>The two surviving second-layer filters still have no test of their own: if the outer layer is removed, nothing warns.</li>
+                <li>In one run, two security test files failed to load for one mutant. A repeat did not reproduce it and the cause was not determined; that mutant's result did not change.</li>
+            </ul>
+        </details>
+
+        <h2>What changes in practice</h2>
+        <p>Reviews start from an inventory of every defense, found or not, and measure the tests by seeding faults into it. A green security test counts only once it fails without its defense.</p>
+        <p><a class="case-link" href="https://github.com/alaancuevas/LocalPDF-Hub/tree/main/security">The same measurement on an open-source project, reproducible with one command</a>.</p>
+
+        <footer class="case-foot">
+            <p>Alan Roy Cuevas · <a href="/portfolio/">Portfolio</a></p>
+        </footer>

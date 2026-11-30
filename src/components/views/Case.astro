@@ -1,0 +1,29 @@
+---
+// Caso de estudio en los dos idiomas: la URL de siempre en inglés y /es/ en español; acá no hay detección de idioma
+import Base from '../../layouts/Base.astro';
+import Icon from '../Icon.astro';
+import '../../styles/case.css';
+import bodyEn from '../../content/case-security-tests.html?raw';
+import bodyEs from '../../content/case-security-tests.es.html?raw';
+import { url, type Lang } from '../../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const copy = {
+  en: { title: 'Do the security tests notice when a defense is removed? | Alan Roy Cuevas', description: 'Case study: removing one defense at a time to measure whether the security tests notice. From 21/25 to 23/25, and a second system from 15/28 to 28/28.', label: 'Case study', switchLabel: 'Leer en español', back: 'Back to projects' },
+  es: { title: '¿Las pruebas de seguridad se dan cuenta cuando se quita una defensa? | Alan Roy Cuevas', description: 'Caso de estudio: quitar una defensa por vez para medir si las pruebas de seguridad lo notan. De 21/25 a 23/25, y un segundo sistema de 15/28 a 28/28.', label: 'Caso de estudio', switchLabel: 'Read in English', back: 'Volver a proyectos' },
+}[lang];
+const other: Lang = lang === 'es' ? 'en' : 'es';
+const page = 'case-security-tests.html';
+---
+<Base lang={lang} title={copy.title} description={copy.description} path={url(lang, page)} alternates={{ en: url('en', page), es: url('es', page) }} ogImage="assets/img/og-case-security-tests.png" langScript={false}>
+  <header class="border-b border-line">
+    <div class="mx-auto flex max-w-[46rem] flex-wrap items-center justify-between gap-x-4 px-5 py-1 text-[0.9rem]">
+      <a href={`${url(lang, 'projects/')}#nexus`} aria-label={copy.back} class="inline-flex min-h-11 items-center gap-2 font-semibold text-text-3 no-underline hover:text-accent-hover"><Icon name="chevron-left" size={16} />Alan Roy Cuevas</a>
+      <div class="flex items-center gap-4">
+        <span class="font-mono text-muted">{copy.label}</span>
+        <a href={url(other, page)} hreflang={other} aria-label={copy.switchLabel} class="inline-flex min-h-8 items-center rounded border border-line px-2.5 font-mono text-[0.8rem] text-text no-underline hover:border-line-strong hover:text-text">ES / EN</a>
+      </div>
+    </div>
+  </header>
+  <main class="case" id="main-content" set:html={lang === 'es' ? bodyEs : bodyEn} />
+</Base>

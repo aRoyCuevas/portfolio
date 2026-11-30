@@ -1,0 +1,24 @@
+---
+// Apertura: saludo, rol, presentación corta y las tres acciones principales; el retrato al costado
+import Icon from './Icon.astro';
+import { asset, dicts, email, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const t = dicts[Astro.props.lang];
+---
+<section id="top" class="flex flex-wrap items-center gap-16 pt-24 pb-20 max-sm:gap-8 max-sm:pt-8 max-sm:pb-14">
+  <div class="flex min-w-0 flex-[999_1_520px] flex-col gap-7">
+    <p class="m-0 font-mono text-[0.9rem] text-amber motion-safe:animate-enter">{t.hero.place}</p>
+    <h1 class="m-0 text-[clamp(2.75rem,7vw,4.25rem)] leading-[1.02] font-semibold tracking-[-0.025em] motion-safe:animate-rise">{t.hero.title}</h1>
+    <p class="m-0 max-w-[38rem] text-[1.6rem] leading-[1.35] font-medium text-text motion-safe:animate-enter motion-safe:[animation-delay:80ms]">{t.hero.role}</p>
+    <p class="m-0 max-w-[36rem] text-[1.15rem] leading-relaxed text-text-3 motion-safe:animate-enter motion-safe:[animation-delay:140ms]">{t.hero.intro}</p>
+    <div class="flex flex-wrap gap-4 pt-2 motion-safe:animate-enter motion-safe:[animation-delay:200ms] max-sm:grid max-sm:grid-cols-2 max-sm:gap-3">
+      <a href="#projects" class="inline-flex min-h-11 items-center justify-center rounded max-sm:col-span-2 bg-accent px-5 py-3 font-semibold text-accent-ink no-underline transition-colors hover:bg-accent-hover hover:text-accent-ink">{t.hero.projects}</a>
+      <a href={`mailto:${email}`} class="inline-flex min-h-11 items-center justify-center gap-2.5 rounded border border-line-strong px-5 py-3 font-medium text-text no-underline transition-colors hover:border-accent hover:text-text max-sm:px-3"><Icon name="mail" />{t.hero.contact}</a>
+      <a href="https://github.com/alaancuevas" class="inline-flex min-h-11 items-center justify-center gap-2.5 rounded border border-line-strong px-5 py-3 font-medium text-text no-underline transition-colors hover:border-accent hover:text-text max-sm:px-3"><Icon name="github" />GitHub</a>
+    </div>
+  </div>
+  <figure class="m-0 flex flex-[1_1_340px] flex-col gap-3 motion-safe:animate-rise max-sm:order-first max-sm:w-full">
+    <img src={asset('assets/img/retrato-800.webp')} srcset={`${asset('assets/img/retrato-400.webp')} 400w, ${asset('assets/img/retrato-800.webp')} 800w`} sizes="(min-width: 1100px) 340px, (min-width: 720px) 40vw, 100vw" alt={t.hero.portraitAlt} width="800" height="800" fetchpriority="high" decoding="async" class="aspect-square h-auto w-full rounded border border-violet-line bg-violet-deep object-cover" />
+    <figcaption class="font-mono text-[0.8rem] text-muted max-sm:hidden">Alan Roy Cuevas</figcaption>
+  </figure>
+</section>

@@ -1,0 +1,24 @@
+---
+// Mi historia y la línea de tiempo
+import { dicts, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const t = dicts[Astro.props.lang];
+---
+<section id="story" aria-labelledby="t-story" class="flex flex-wrap gap-16 border-t border-line py-16">
+  <div class="flex min-w-0 flex-[999_1_460px] flex-col gap-5">
+    <h2 id="t-story" class="m-0 text-[2.25rem] font-semibold tracking-[-0.015em]">{t.story.title}</h2>
+    {t.story.paragraphs.map((p) => <p class="m-0 text-[1.1rem] leading-[1.75] text-text-2">{p}</p>)}
+    <div class="flex flex-1 items-center justify-center py-10">
+      <p class="reveal m-0 max-w-[34rem] text-center text-balance text-[clamp(1.35rem,2.6vw,1.75rem)] leading-snug font-medium text-accent">{t.story.closing}</p>
+    </div>
+  </div>
+  <ol aria-label={t.story.timelineLabel} class="m-0 flex flex-[1_1_300px] list-none flex-col border-l border-line-strong p-0">
+    {t.story.timeline.map((e, i) => (
+      <li class:list={['reveal flex flex-col gap-1 pl-6', i < t.story.timeline.length - 1 && 'pb-7']}>
+        <span class="font-mono text-[0.85rem] text-amber">{e.when}</span>
+        <span class="font-semibold">{e.what}</span>
+        {e.detail && <span class="text-[0.95rem] text-muted">{e.detail}</span>}
+      </li>
+    ))}
+  </ol>
+</section>

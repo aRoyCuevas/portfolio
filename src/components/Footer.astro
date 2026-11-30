@@ -1,0 +1,11 @@
+---
+// Pie: derechos con el año de compilación, para que no quede viejo, y el crédito del framework
+import { dicts, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const t = dicts[Astro.props.lang];
+const year = new Date().getFullYear();
+---
+<footer class="flex flex-wrap justify-between gap-4 border-t border-line pt-6 pb-10 font-mono text-[0.8rem] text-muted">
+  <span>© {year} Alan Roy Cuevas. {t.footer.rights}</span>
+  <span>{t.footer.madeWith}</span>
+</footer>

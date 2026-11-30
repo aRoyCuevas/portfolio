@@ -25,3 +25,6 @@ build/
 documents/
 # Local regression checks (Playwright from the vault, not published)
 tests/
+
+# Astro
+.astro/

@@ -1,0 +1,35 @@
+---
+import Base from '../../layouts/Base.astro';
+import Header from '../Header.astro';
+import ProjectEntry from '../ProjectEntry.astro';
+import Contact from '../Contact.astro';
+import Footer from '../Footer.astro';
+import Icon from '../Icon.astro';
+import Lightbox from '../Lightbox.astro';
+import { shown } from '../../data/projects';
+import { dicts, url, type Lang } from '../../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = dicts[lang];
+---
+<Base lang={lang} title={t.meta.projectsTitle} description={t.meta.projectsDescription} path={url(lang, 'projects/')} alternates={{ en: url('en', 'projects/'), es: url('es', 'projects/') }}>
+  <div class="mx-auto flex max-w-[1200px] flex-col px-8 max-sm:px-4">
+    <Header lang={lang} page="projects" />
+    <main>
+      <section aria-labelledby="t-page" class="flex flex-col gap-4 pt-18 pb-10">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <h1 id="t-page" class="m-0 text-[3.25rem] leading-[1.05] font-semibold tracking-[-0.02em] motion-safe:animate-rise">{t.projects.title}</h1>
+          <a href={`${url(lang)}#projects`} class="inline-flex min-h-11 items-center gap-2 rounded border border-line-strong px-4 py-2.5 font-medium text-text no-underline transition-colors hover:border-accent hover:text-text"><Icon name="chevron-left" size={16} />{t.projects.back}</a>
+        </div>
+        <p class="m-0 max-w-[40rem] text-[1.2rem] leading-normal text-text-3">{t.projects.pageIntro}</p>
+        <nav aria-label={t.projects.jump} class="flex flex-wrap gap-2.5 pt-3">
+          {shown.map((p) => <a href={`#${p.id}`} class="inline-flex min-h-10 items-center rounded border border-line px-3 text-[0.95rem] text-text-2 no-underline hover:border-line-strong hover:text-text">{p.name}</a>)}
+        </nav>
+      </section>
+      {shown.map((p) => <ProjectEntry lang={lang} project={p} />)}
+      <Contact lang={lang} text={t.projects.closing} withTitle={false} />
+    </main>
+    <Footer lang={lang} />
+  </div>
+  <Lightbox lang={lang} />
+</Base>

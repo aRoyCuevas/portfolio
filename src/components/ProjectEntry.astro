@@ -1,0 +1,44 @@
+---
+// Un proyecto en la página de proyectos: texto de un lado y carrusel del otro
+import Badge from './Badge.astro';
+import Carousel from './Carousel.astro';
+import { factValue, type Project } from '../data/projects';
+import { asset, dicts, type Lang } from '../i18n';
+interface Props { lang: Lang; project: Project }
+const { lang, project: p } = Astro.props;
+const t = dicts[lang];
+const href = (link: string | Record<Lang, string>) => {
+  const h = typeof link === 'string' ? link : link[lang];
+  return /^https?:/.test(h) ? h : asset(h);
+};
+---
+<article id={p.id} aria-labelledby={`t-${p.id}`} class="flex scroll-mt-6 flex-wrap gap-x-14 gap-y-10 border-t border-line py-14">
+  <div class:list={['flex min-w-0 flex-[999_1_420px] flex-col gap-4', p.images.count === 0 && 'max-w-[46rem]']}>
+    <div class="flex flex-wrap items-center gap-3.5">
+      <h2 id={`t-${p.id}`} class="m-0 text-[2.1rem] font-semibold tracking-[-0.015em]">{p.name}</h2>
+      {p.openSource && <Badge>{t.projects.openSource} · MIT</Badge>}
+    </div>
+    <p class="m-0 text-[1.08rem] leading-[1.65] text-text-2">{p.description[lang]}</p>
+    <ul class="m-0 flex list-disc flex-col gap-2 pl-[1.1rem] leading-relaxed text-text-2 marker:text-accent">
+      {p.highlights[lang].map((h) => <li>{h}</li>)}
+    </ul>
+    {p.facts.length > 0 && (
+      <dl class="m-0 flex flex-wrap gap-8 py-2">
+        {p.facts.map((f) => (
+          <div class="flex flex-col gap-1"><dt class="text-[0.85rem] text-muted">{f.label[lang]}</dt><dd class="m-0 font-mono text-[1.5rem]">{factValue(f.value, lang)}</dd></div>
+        ))}
+      </dl>
+    )}
+    <span class="font-mono text-[0.85rem] text-muted">{p.stack}{!p.openSource && ` · ${t.projects.privateCode}`}</span>
+    {p.links.length > 0 && (
+      <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
+        {p.links.map((l) => <a href={href(l.href)} class:list={['inline-flex min-h-11 items-center', l.primary && 'font-semibold']}>{l.label[lang]}</a>)}
+      </div>
+    )}
+  </div>
+  {p.images.count > 0 && (
+    <div class="min-w-0 flex-[1_1_440px]">
+      <Carousel lang={lang} name={p.name} dir={p.images.dir} count={p.images.count} width={p.images.width} height={p.images.height} />
+    </div>
+  )}
+</article>
