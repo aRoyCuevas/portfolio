@@ -1,4 +1,4 @@
-// «Copiar email» junto al botón de contacto: API del portapapeles, con respaldo para páginas sin HTTPS
+// "Copiar email" junto al botón de contacto: API del portapapeles, con respaldo para páginas sin HTTPS
 async function copy(text: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text);
