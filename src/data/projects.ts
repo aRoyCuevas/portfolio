@@ -100,8 +100,8 @@ export const projects: Project[] = [
     openSource: true,
     images: { dir: 'Key2Pad', count: 6 },
     summary: {
-      es: 'Convierte el teclado en un control de Xbox 360 virtual en Windows, con 31 perfiles listos.',
-      en: 'Turns the keyboard into a virtual Xbox 360 controller on Windows, with 31 ready-made profiles.',
+      es: 'Convierte el teclado en un control de Xbox 360 virtual en Windows, con 31 perfiles listos y un editor para armar los tuyos.',
+      en: 'Turns the keyboard into a virtual Xbox 360 controller on Windows, with 31 ready-made profiles and an editor to build your own.',
     },
     description: {
       es: 'Una aplicación de Windows que convierte el teclado en un control de Xbox 360 virtual. Sirve para jugar con teclado los juegos que solo aceptan joystick, y para que quien no tiene uno pueda jugar en cooperativo con sus amigos, también a través de Remote Play Together de Steam.',
@@ -109,13 +109,15 @@ export const projects: Project[] = [
     },
     highlights: {
       es: [
-        'Motor nativo en C++ sobre el driver ViGEmBus.',
-        'Perfiles por juego y un overlay en pantalla.',
+        'Motor nativo en C++ sobre el driver ViGEmBus, con un overlay en pantalla.',
+        'Editor de perfiles desde la 2.1: cualquier tecla en cualquier botón, prueba sobre un control dibujado antes de jugar y vuelta al original en los de fábrica.',
+        'Perfiles para compartir en archivos .k2p con el nombre de su autor: quien los importa puede cambiar las teclas, pero no el nombre.',
         'Gratis desde la 2.0.0: sin cuentas, sin activación y sin telemetría.',
       ],
       en: [
-        'Native C++ engine on top of the ViGEmBus driver.',
-        'Per-game profiles and an on-screen overlay.',
+        'Native C++ engine on top of the ViGEmBus driver, with an on-screen overlay.',
+        'Profile editor since 2.1: any key on any button, a test on a drawn controller before you play, and a way back to the original for built-in profiles.',
+        "Shareable profiles as .k2p files that carry the author's name: whoever imports one can change its keys, but not its name.",
         'Free since version 2.0.0: no accounts, no activation and no telemetry.',
       ],
     },
