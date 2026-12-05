@@ -23,7 +23,7 @@ build/
 
 # Documentos del proyecto
 documents/
-# Chequeos locales con Playwright, no se publican
+# Chequeos locales del sitio, no se publican
 tests/
 
 # Caché de Astro

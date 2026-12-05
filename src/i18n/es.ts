@@ -1,4 +1,3 @@
-// Textos en español
 export default {
   lang: 'es',
   meta: {
