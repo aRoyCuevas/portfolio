@@ -10,12 +10,16 @@ export interface Project {
   images: { dir: string; count: number; width?: number; height?: number };
   // Imagen compuesta para la tarjeta del inicio (pantallas sin texto), nombre base dentro de assets/img/<dir>/
   cover?: string;
+  coverAlt?: Text;
+  inDevelopment?: boolean;
+  // Botón que lleva al contacto con el asunto del pedido de demo
+  demo?: boolean;
   summary: Text;
   description: Text;
   highlights: Record<Lang, string[]>;
   facts: { label: Text; value: string | Text }[];
   stack: string;
-  links: { label: Text; href: string | Text; primary?: boolean }[];
+  links: { label: Text; href: string | Text; icon: 'download' | 'github' | 'file' | 'external'; primary?: boolean }[];
   textOnly?: boolean;
 }
 
@@ -23,12 +27,17 @@ const gh = 'https://github.com/alaancuevas';
 
 export const projects: Project[] = [
   {
-    id: 'turnero',
-    name: 'Turnero',
+    id: 'mediqueue',
+    name: 'MediQueue',
     featured: true,
     openSource: false,
     images: { dir: 'Turnero', count: 8 },
     cover: 'destacada',
+    coverAlt: {
+      es: 'MediQueue: pantalla de llamados con el turno A-037 y, en el celular, el turno C-032 en espera',
+      en: 'MediQueue: call screen showing ticket A-037 and, on the phone, ticket C-032 waiting',
+    },
+    demo: true,
     summary: {
       es: 'Una institución de salud necesitaba ordenar sus filas. Lo diseñé y lo desarrollé: tótems, pantallas de TV y celulares sincronizados en tiempo real, con roles, sesiones revocables y protección CSRF.',
       en: 'A healthcare institution needed to manage its queues. I designed and built the system: kiosks, TV screens and phones synced in real time, with roles, revocable sessions and CSRF protection.',
@@ -54,44 +63,49 @@ export const projects: Project[] = [
       { label: { es: 'Tests automáticos', en: 'Automated tests' }, value: '370+' },
     ],
     stack: 'Node.js · Express · Socket.IO · SQLite',
-    links: [{ label: { es: 'Ver el reporte', en: 'See the report (in Spanish)' }, href: 'assets/docs/Reporte%20Anal%C3%ADtico%20de%20Rendimiento.pdf' }],
+    links: [{ label: { es: 'Ver el reporte', en: 'See the report (in Spanish)' }, href: 'assets/docs/Reporte%20Anal%C3%ADtico%20de%20Rendimiento.pdf', icon: 'file' }],
   },
   {
-    id: 'localpdf',
-    name: 'LocalPDF Hub',
+    id: 'medidesk',
+    name: 'MediDesk',
     featured: true,
-    openSource: true,
-    images: { dir: 'LocalPDF_Hub', count: 7, width: 960, height: 600 },
+    openSource: false,
+    images: { dir: 'MediDesk', count: 8, width: 1920, height: 1200 },
+    cover: 'destacada',
+    coverAlt: {
+      es: 'MediDesk: bandeja del panel con tres solicitudes sin asignar y, en el celular, el inicio de una persona con una solicitud observada',
+      en: 'MediDesk: panel inbox with three unassigned requests and, on the phone, a person\'s home screen with a request awaiting their reply',
+    },
+    inDevelopment: true,
+    demo: true,
     summary: {
-      es: '13 herramientas para PDF e imágenes que trabajan en tu propia computadora: tus documentos nunca se suben a internet. Versiones para Windows y macOS.',
-      en: '13 tools for PDFs and images that run on your own computer: your documents are never uploaded. Available for Windows and macOS.',
+      es: 'Un portal de solicitudes con seguimiento: la persona arma su pedido por pasos, adjunta lo que haga falta y conversa con quien lo atiende; el equipo trabaja desde una bandeja con permisos por rol, área y zona.',
+      en: 'A request portal with tracking: people build their request step by step, attach what is needed and talk with whoever handles it; the team works from an inbox with permissions by role, area and region.',
     },
     description: {
-      es: 'Herramientas para PDF que trabajan en tu propia computadora: unir, dividir, comprimir, proteger y convertir, sin subir tus archivos a ningún lado.',
-      en: 'PDF tools that run on your own computer: merge, split, compress, protect and convert, without uploading your files anywhere.',
+      es: 'La continuación de MediQueue del lado de la gestión: un portal donde cada persona inicia solicitudes y responde lo que le piden, y un panel donde el equipo las atiende. Es una demo con datos ficticios.',
+      en: 'The administrative follow-up to MediQueue: a portal where people start requests and answer what they are asked, and a panel where the team handles them. It is a demo with fictitious data.',
     },
     highlights: {
       es: [
-        'Un servidor local que solo atiende a su propia página: token de arranque en cada pedido y control de Host y Origin contra el DNS rebinding.',
-        'Cada archivo se procesa en una carpeta temporal y se borra apenas tenés el resultado.',
-        'Integración continua en Windows y macOS, con una prueba de la aplicación ya empaquetada.',
+        '16 trámites definidos como datos, con formulario por pasos, borrador en cada paso y adjuntos en un disco privado.',
+        'Permisos por rol, área y zona, con pruebas que confirman que un operador no ve lo que no le corresponde.',
+        'Chat con el área en cada solicitud, notas internas que la persona no ve y control para que dos operadores no tomen la misma.',
+        'Ingreso separado para el personal y límite de intentos al ingresar.',
       ],
       en: [
-        'A local server that only accepts requests from its own page: a launch token on every request, and Host and Origin header checks against DNS rebinding.',
-        'Each file is processed in a temporary folder and deleted as soon as you have the result.',
-        'Continuous integration on Windows and macOS, including a test of the packaged app.',
+        '16 request types defined as data, with a step-by-step form, a draft saved at every step and attachments on a private disk.',
+        'Permissions by role, area and region, with tests that confirm an operator cannot see what is not theirs.',
+        'A chat with the area on every request, internal notes the person never sees, and a check so two operators cannot take the same one.',
+        'A separate sign-in for staff and a limit on sign-in attempts.',
       ],
     },
     facts: [
-      { label: { es: 'Herramientas', en: 'Tools' }, value: '13' },
-      { label: { es: 'Tests automáticos', en: 'Automated tests' }, value: '170' },
-      { label: { es: 'Sistemas', en: 'Platforms' }, value: 'Windows · macOS' },
+      { label: { es: 'Trámites', en: 'Request types' }, value: '16' },
+      { label: { es: 'Tests automáticos', en: 'Automated tests' }, value: '80+' },
     ],
-    stack: 'Python · FastAPI · pypdf · pdf.js · PyInstaller',
-    links: [
-      { label: { es: 'Descargar', en: 'Download' }, href: `${gh}/LocalPDF-Hub/releases/latest`, primary: true },
-      { label: { es: 'GitHub', en: 'GitHub' }, href: `${gh}/LocalPDF-Hub` },
-    ],
+    stack: 'Laravel · PHP · Blade · SQLite',
+    links: [],
   },
   {
     id: 'key2pad',
@@ -124,8 +138,45 @@ export const projects: Project[] = [
     facts: [{ label: { es: 'Perfiles listos', en: 'Ready-made profiles' }, value: '31' }],
     stack: 'C++ · TypeScript · Electron',
     links: [
-      { label: { es: 'Descargar', en: 'Download' }, href: `${gh}/Key2Pad/releases/latest`, primary: true },
-      { label: { es: 'GitHub', en: 'GitHub' }, href: `${gh}/Key2Pad` },
+      { label: { es: 'Descargar', en: 'Download' }, href: `${gh}/Key2Pad/releases/latest`, icon: 'download', primary: true },
+      { label: { es: 'GitHub', en: 'GitHub' }, href: `${gh}/Key2Pad`, icon: 'github' },
+    ],
+  },
+  {
+    id: 'localpdf',
+    name: 'LocalPDF Hub',
+    featured: false,
+    openSource: true,
+    images: { dir: 'LocalPDF_Hub', count: 7, width: 960, height: 600 },
+    summary: {
+      es: '13 herramientas para PDF e imágenes que trabajan en tu propia computadora: tus documentos nunca se suben a internet. Versiones para Windows y macOS.',
+      en: '13 tools for PDFs and images that run on your own computer: your documents are never uploaded. Available for Windows and macOS.',
+    },
+    description: {
+      es: 'Herramientas para PDF que trabajan en tu propia computadora: unir, dividir, comprimir, proteger y convertir, sin subir tus archivos a ningún lado.',
+      en: 'PDF tools that run on your own computer: merge, split, compress, protect and convert, without uploading your files anywhere.',
+    },
+    highlights: {
+      es: [
+        'Un servidor local que solo atiende a su propia página: token de arranque en cada pedido y control de Host y Origin contra el DNS rebinding.',
+        'Cada archivo se procesa en una carpeta temporal y se borra apenas tenés el resultado.',
+        'Integración continua en Windows y macOS, con una prueba de la aplicación ya empaquetada.',
+      ],
+      en: [
+        'A local server that only accepts requests from its own page: a launch token on every request, and Host and Origin header checks against DNS rebinding.',
+        'Each file is processed in a temporary folder and deleted as soon as you have the result.',
+        'Continuous integration on Windows and macOS, including a test of the packaged app.',
+      ],
+    },
+    facts: [
+      { label: { es: 'Herramientas', en: 'Tools' }, value: '13' },
+      { label: { es: 'Tests automáticos', en: 'Automated tests' }, value: '170' },
+      { label: { es: 'Sistemas', en: 'Platforms' }, value: 'Windows · macOS' },
+    ],
+    stack: 'Python · FastAPI · pypdf · pdf.js · PyInstaller',
+    links: [
+      { label: { es: 'Descargar', en: 'Download' }, href: `${gh}/LocalPDF-Hub/releases/latest`, icon: 'download', primary: true },
+      { label: { es: 'GitHub', en: 'GitHub' }, href: `${gh}/LocalPDF-Hub`, icon: 'github' },
     ],
   },
   {
@@ -145,7 +196,7 @@ export const projects: Project[] = [
     },
     facts: [],
     stack: 'Svelte 5 · Vite · Pyodide · Cloudflare',
-    links: [{ label: { es: 'Probarla', en: 'Try it' }, href: 'https://daily-logic.daily-logic.workers.dev', primary: true }],
+    links: [{ label: { es: 'Probarla', en: 'Try it' }, href: 'https://daily-logic.daily-logic.workers.dev', icon: 'external', primary: true }],
   },
   {
     id: 'tides',
@@ -201,7 +252,7 @@ export const projects: Project[] = [
     },
     facts: [{ label: { es: 'Herramientas en su servidor MCP', en: 'Tools in its MCP server' }, value: '40+' }],
     stack: 'Node.js · MCP · LanceDB · Claude Code',
-    links: [{ label: { es: 'Leer el caso de estudio', en: 'Read the case study' }, href: { es: 'es/case-security-tests.html', en: 'case-security-tests.html' }, primary: true }],
+    links: [{ label: { es: 'Leer el caso de estudio', en: 'Read the case study' }, href: { es: 'es/case-security-tests.html', en: 'case-security-tests.html' }, icon: 'file', primary: true }],
     // Se usa desde la terminal: se muestra solo con texto, sin capturas
     textOnly: true,
   },

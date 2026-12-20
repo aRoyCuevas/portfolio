@@ -4,7 +4,7 @@ import Header from '../Header.astro';
 import ProjectEntry from '../ProjectEntry.astro';
 import Contact from '../Contact.astro';
 import Footer from '../Footer.astro';
-import Icon from '../Icon.astro';
+import ButtonLink from '../ButtonLink.astro';
 import Lightbox from '../Lightbox.astro';
 import { shown } from '../../data/projects';
 import { dicts, url, type Lang } from '../../i18n';
@@ -19,7 +19,7 @@ const t = dicts[lang];
       <section aria-labelledby="t-page" class="flex flex-col gap-4 pt-18 pb-10">
         <div class="flex flex-wrap items-center justify-between gap-4">
           <h1 id="t-page" class="m-0 text-[3.25rem] leading-[1.05] font-semibold tracking-[-0.02em] motion-safe:animate-rise">{t.projects.title}</h1>
-          <a href={`${url(lang)}#projects`} class="inline-flex min-h-11 items-center gap-2 rounded border border-line-strong px-4 py-2.5 font-medium text-text no-underline transition-colors hover:border-accent hover:text-text"><Icon name="chevron-left" size={16} />{t.projects.back}</a>
+          <ButtonLink href={`${url(lang)}#projects`} icon="chevron-left">{t.projects.back}</ButtonLink>
         </div>
         <p class="m-0 max-w-[40rem] text-[1.2rem] leading-normal text-text-3">{t.projects.pageIntro}</p>
         <nav aria-label={t.projects.jump} class="flex flex-wrap gap-2.5 pt-3">

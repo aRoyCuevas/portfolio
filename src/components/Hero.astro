@@ -1,6 +1,6 @@
 ---
 // Apertura: saludo, rol, presentación corta y las tres acciones principales; el retrato al costado
-import Icon from './Icon.astro';
+import ButtonLink from './ButtonLink.astro';
 import { asset, dicts, email, type Lang } from '../i18n';
 interface Props { lang: Lang }
 const t = dicts[Astro.props.lang];
@@ -13,8 +13,8 @@ const t = dicts[Astro.props.lang];
     <p class="m-0 max-w-[36rem] text-[1.15rem] leading-relaxed text-text-3 motion-safe:animate-enter motion-safe:[animation-delay:140ms]">{t.hero.intro}</p>
     <div class="flex flex-wrap gap-4 pt-2 motion-safe:animate-enter motion-safe:[animation-delay:200ms] max-sm:grid max-sm:grid-cols-2 max-sm:gap-3">
       <a href="#projects" class="inline-flex min-h-11 items-center justify-center rounded max-sm:col-span-2 bg-accent px-5 py-3 font-semibold text-accent-ink no-underline transition-colors hover:bg-accent-hover hover:text-accent-ink">{t.hero.projects}</a>
-      <a href={`mailto:${email}`} class="inline-flex min-h-11 items-center justify-center gap-2.5 rounded border border-line-strong px-5 py-3 font-medium text-text no-underline transition-colors hover:border-accent hover:text-text max-sm:px-3"><Icon name="mail" />{t.hero.contact}</a>
-      <a href="https://github.com/alaancuevas" class="inline-flex min-h-11 items-center justify-center gap-2.5 rounded border border-line-strong px-5 py-3 font-medium text-text no-underline transition-colors hover:border-accent hover:text-text max-sm:px-3"><Icon name="github" />GitHub</a>
+      <ButtonLink href={`mailto:${email}`} icon="mail" class="max-sm:px-3">{t.hero.contact}</ButtonLink>
+      <ButtonLink href="https://github.com/alaancuevas" icon="github" class="max-sm:px-3">GitHub</ButtonLink>
     </div>
   </div>
   <figure class="m-0 flex flex-[1_1_340px] flex-col gap-3 motion-safe:animate-rise max-sm:order-first max-sm:w-full">

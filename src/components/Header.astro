@@ -1,5 +1,6 @@
 ---
 // Barra superior: nombre, secciones, idioma y descarga del CV; en el celular las secciones van en un menú
+import ButtonLink from './ButtonLink.astro';
 import Icon from './Icon.astro';
 import { cvHref, dicts, url, type Lang } from '../i18n';
 interface Props { lang: Lang; page: 'home' | 'projects' }
@@ -17,7 +18,7 @@ const switchClass = 'inline-flex min-h-8 items-center rounded border border-line
     <nav aria-label={t.nav.label} class="flex flex-wrap items-center gap-x-7 gap-y-3 text-[0.95rem] max-sm:hidden">
       {links.map(([id, label]) => <a href={section(id)} class="text-text-2 no-underline hover:text-accent-hover">{label}</a>)}
       <a href={switchHref} hreflang={other} aria-label={t.nav.switchLabel} class={switchClass}>ES / EN</a>
-      <a href={cvHref(lang)} download class="inline-flex min-h-10 items-center gap-2 rounded border border-line-strong px-3.5 font-medium text-text no-underline transition-colors hover:border-accent hover:text-text"><Icon name="download" size={16} />{t.nav.cv}</a>
+      <ButtonLink href={cvHref(lang)} download icon="download" compact>{t.nav.cv}</ButtonLink>
     </nav>
     <div class="flex items-center gap-2 sm:hidden">
       <a href={switchHref} hreflang={other} aria-label={t.nav.switchLabel} class={switchClass}>ES / EN</a>
@@ -28,7 +29,7 @@ const switchClass = 'inline-flex min-h-8 items-center rounded border border-line
   </div>
   <nav id="menu-mobile" aria-label={t.nav.label} hidden class="flex-col gap-1 pt-3 sm:hidden [&:not([hidden])]:flex">
     {links.map(([id, label]) => <a href={section(id)} data-menu-link class="flex min-h-11 items-center border-b border-line text-[1.05rem] text-text-2 no-underline hover:text-accent-hover">{label}</a>)}
-    <a href={cvHref(lang)} download data-menu-link class="mt-3 inline-flex min-h-11 items-center justify-center gap-2 rounded border border-line-strong font-medium text-text no-underline hover:border-accent hover:text-text"><Icon name="download" size={16} />{t.nav.cv}</a>
+    <ButtonLink href={cvHref(lang)} download data-menu-link icon="download" class="mt-3">{t.nav.cv}</ButtonLink>
   </nav>
 </header>
 <script>

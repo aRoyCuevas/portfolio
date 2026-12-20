@@ -1,4 +1,6 @@
 ---
-// Etiqueta chica en mono, usada para "Código abierto"
+// Etiqueta chica en mono: violeta para "Código abierto", ámbar para "En desarrollo"
+interface Props { tone?: 'violet' | 'amber' }
+const { tone = 'violet' } = Astro.props;
 ---
-<span class="rounded border border-violet-line px-2 py-1 font-mono text-[0.75rem] text-accent"><slot /></span>
+<span class:list={['rounded border px-2 py-1 font-mono text-[0.75rem] whitespace-nowrap', tone === 'amber' ? 'border-amber/50 text-amber' : 'border-violet-line text-accent']}><slot /></span>

@@ -1,0 +1,8 @@
+---
+// Botón secundario: borde, ícono y texto; compact para la barra superior
+import Icon, { type IconName } from './Icon.astro';
+interface Props { href: string; icon?: IconName; iconAfter?: IconName; compact?: boolean; class?: string; [attr: string]: unknown }
+const { href, icon, iconAfter, compact = false, class: extra, ...attrs } = Astro.props;
+const iconSize = compact ? 16 : 18;
+---
+<a href={href} {...attrs} class:list={['inline-flex items-center justify-center gap-2.5 rounded border border-line-strong font-medium text-text no-underline transition-colors hover:border-accent hover:text-text', compact ? 'min-h-10 px-3.5' : 'min-h-11 px-5 py-3', extra]}>{icon && <Icon name={icon} size={iconSize} />}<slot />{iconAfter && <Icon name={iconAfter} size={16} />}</a>

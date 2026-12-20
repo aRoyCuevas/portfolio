@@ -1,0 +1,9 @@
+---
+// Botón "Solicitar demo": baja al contacto y deja el asunto del mail con el nombre del proyecto
+import ButtonLink from './ButtonLink.astro';
+import { dicts, type Lang } from '../i18n';
+interface Props { lang: Lang; name: string }
+const { lang, name } = Astro.props;
+const t = dicts[lang];
+---
+<ButtonLink href="#contact" data-demo={`${t.projects.demoSubject} ${name}`} icon="mail">{t.projects.demo}</ButtonLink>

@@ -57,3 +57,11 @@
   a:hover { color: var(--color-accent-hover); }
   :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
 }
+
+/* Resalte del botón de contacto al llegar desde "Solicitar demo" */
+@keyframes demo-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 transparent; }
+  40% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-accent) 45%, transparent); }
+}
+.demo-pulse { animation: demo-pulse 1.2s ease-out 0.5s 2; }
+@media (prefers-reduced-motion: reduce) { .demo-pulse { animation: none; outline: 2px solid var(--color-accent); outline-offset: 3px; } }
