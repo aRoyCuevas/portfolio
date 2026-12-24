@@ -7,7 +7,8 @@ export interface Project {
   name: string;
   featured: boolean;
   openSource: boolean;
-  images: { dir: string; count: number; width?: number; height?: number };
+  // tall: alto real, a 1920 de ancho, de las capturas que se recorren solas
+  images: { dir: string; count: number; width?: number; height?: number; tall?: Record<number, number> };
   // Imagen compuesta para la tarjeta del inicio (pantallas sin texto), nombre base dentro de assets/img/<dir>/
   cover?: string;
   coverAlt?: Text;
@@ -70,11 +71,11 @@ export const projects: Project[] = [
     name: 'MediDesk',
     featured: true,
     openSource: false,
-    images: { dir: 'MediDesk', count: 8, width: 1920, height: 1200 },
+    images: { dir: 'MediDesk', count: 8, width: 1920, height: 1200, tall: { 2: 2784, 4: 2226, 5: 1986, 7: 1371, 8: 1308 } },
     cover: 'destacada',
     coverAlt: {
-      es: 'MediDesk: bandeja del panel con tres solicitudes sin asignar y, en el celular, el inicio de una persona con una solicitud observada',
-      en: 'MediDesk: panel inbox with three unassigned requests and, on the phone, a person\'s home screen with a request awaiting their reply',
+      es: 'MediDesk: bandeja del panel con las solicitudes agrupadas por lo que falta hacer y, en el celular, el inicio de una persona con una solicitud observada',
+      en: 'MediDesk: panel inbox with requests grouped by what needs doing and, on the phone, a person\'s home screen with a request awaiting their reply',
     },
     inDevelopment: true,
     demo: true,
@@ -91,18 +92,20 @@ export const projects: Project[] = [
         '16 trámites definidos como datos, con formulario por pasos, borrador en cada paso y adjuntos en un disco privado.',
         'Permisos por rol, área y zona, con pruebas que confirman que un operador no ve lo que no le corresponde.',
         'Chat con el área en cada solicitud, notas internas que la persona no ve y control para que dos operadores no tomen la misma.',
+        'Plantillas de respuesta propias, por área o generales, y una configuración que muestra en qué sucursales falta gente para atender.',
         'Ingreso separado para el personal y límite de intentos al ingresar.',
       ],
       en: [
         '16 request types defined as data, with a step-by-step form, a draft saved at every step and attachments on a private disk.',
         'Permissions by role, area and region, with tests that confirm an operator cannot see what is not theirs.',
         'A chat with the area on every request, internal notes the person never sees, and a check so two operators cannot take the same one.',
+        'Reply templates that are personal, shared with an area or general, and settings that show which branches have nobody to handle requests.',
         'A separate sign-in for staff and a limit on sign-in attempts.',
       ],
     },
     facts: [
       { label: { es: 'Trámites', en: 'Request types' }, value: '16' },
-      { label: { es: 'Tests automáticos', en: 'Automated tests' }, value: '80+' },
+      { label: { es: 'Tests automáticos', en: 'Automated tests' }, value: '330+' },
     ],
     stack: 'Laravel · PHP · Blade · SQLite',
     links: [],

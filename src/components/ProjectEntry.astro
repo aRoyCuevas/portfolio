@@ -42,7 +42,7 @@ const href = (link: string | Record<Lang, string>) => {
   </div>
   {p.images.count > 0 && (
     <div class="min-w-0 flex-[1_1_440px]">
-      <Carousel lang={lang} name={p.name} dir={p.images.dir} count={p.images.count} width={p.images.width} height={p.images.height} />
+      <Carousel lang={lang} name={p.name} dir={p.images.dir} count={p.images.count} width={p.images.width} height={p.images.height} tall={p.images.tall} />
     </div>
   )}
 </article>

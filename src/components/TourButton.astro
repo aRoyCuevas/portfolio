@@ -1,0 +1,12 @@
+---
+// Pausa y reanuda el recorrido de una captura larga; solo aparece cuando la captura visible lo tiene
+import Icon from './Icon.astro';
+import { dicts, type Lang } from '../i18n';
+interface Props { lang: Lang; class?: string }
+const { lang, class: extra } = Astro.props;
+const t = dicts[lang];
+---
+<button type="button" data-tour data-play={t.projects.tourPlay} data-pause={t.projects.tourPause} aria-label={t.projects.tourPause} class:list={['group invisible inline-flex size-11 cursor-pointer items-center justify-center rounded border border-line-strong text-text transition-colors hover:border-accent', extra]}>
+  <span class="group-data-paused:hidden"><Icon name="pause" /></span>
+  <span class="hidden group-data-paused:block"><Icon name="play" /></span>
+</button>

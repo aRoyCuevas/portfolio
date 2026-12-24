@@ -1,0 +1,12 @@
+---
+// Aviso sobre la captura: se recorre sola o está en pausa; no tapa los clics
+import Icon from './Icon.astro';
+import { dicts, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const t = dicts[Astro.props.lang];
+---
+<span data-tour-tag aria-hidden="true" class="group pointer-events-none invisible absolute top-2.5 right-2.5 z-10 inline-flex items-center gap-1.5 rounded border border-line-strong bg-ink/90 px-2.5 py-1 font-mono text-[0.75rem] text-text">
+  <Icon name="scroll" size={14} />
+  <span class="group-data-paused:hidden">{t.projects.tourOn}</span>
+  <span class="hidden group-data-paused:inline">{t.projects.tourOff}</span>
+</span>

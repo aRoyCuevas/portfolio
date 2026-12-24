@@ -1,6 +1,6 @@
 ---
 // Íconos SVG en línea usados en todo el sitio
-export type IconName = 'mail' | 'menu' | 'copy' | 'download' | 'github' | 'chevron-left' | 'chevron-right' | 'file' | 'external';
+export type IconName = 'mail' | 'menu' | 'copy' | 'download' | 'github' | 'chevron-left' | 'chevron-right' | 'file' | 'external' | 'play' | 'pause' | 'scroll';
 interface Props { name: IconName; size?: number }
 const { name, size = 18 } = Astro.props;
 ---
@@ -15,6 +15,9 @@ const { name, size = 18 } = Astro.props;
     {name === 'chevron-left' && <path d="m15 18-6-6 6-6"></path>}
     {name === 'chevron-right' && <path d="m9 18 6-6-6-6"></path>}
     {name === 'file' && <><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path><path d="M9 13h6M9 17h4"></path></>}
+    {name === 'scroll' && <path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"></path>}
+    {name === 'pause' && <path d="M9 5v14M15 5v14"></path>}
+    {name === 'play' && <path d="m8 5 11 7-11 7z"></path>}
     {name === 'external' && <><path d="M14 4h6v6"></path><path d="m20 4-9 9"></path><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></>}
   </svg>
 )}

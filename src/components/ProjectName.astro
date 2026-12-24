@@ -1,0 +1,8 @@
+---
+// Nombre del proyecto en el inicio: lleva a su ficha en la página de proyectos
+import type { Project } from '../data/projects';
+import { url, type Lang } from '../i18n';
+interface Props { lang: Lang; project: Project }
+const { lang, project } = Astro.props;
+---
+<a href={`${url(lang, 'projects/')}#${project.id}`} class="-my-1 inline-block py-1 text-text no-underline underline-offset-4 transition-colors hover:text-accent hover:underline">{project.name}</a>
